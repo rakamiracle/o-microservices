@@ -4,12 +4,32 @@ import (
 	"encoding/json"
 	"net/http"
 
+	"user-service/internal/model"
 	"user-service/internal/service"
 )
 
-func GetUsers(w http.ResponseWriter, r *http.Request) {
-	users := service.FetchUsers()
+type UserHandler struct {
+	Service *service.UserService
+}
 
-	w.Header().Set("Content-Type", "application/json")
+func (h *UserHandler) GetUsers(w http.ResponseWriter, r *http.Request) {
+	users, err := h.Service.GetUsers()
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
 	json.NewEncoder(w).Encode(users)
+}
+
+func (h *UserHandler) CreateUser(w http.ResponseWriter, r *http.Request) {
+	var user model.User
+	json.NewDecoder(r.Body).Decode(&user)
+
+	err := h.Service.CreateUser(user)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	w.WriteHeader(http.StatusCreated)
 }

@@ -1,9 +1,18 @@
 package service
 
-import "user-service/internal/model"
+import (
+	"user-service/internal/model"
+	"user-service/internal/repository"
+)
 
-func FetchUsers() []model.User {
-	return []model.User{
-		{ID: 1, Name: "Azmi", Email: "azmi@mail.com"},
-	}
+type UserService struct {
+	Repo *repository.UserRepository
+}
+
+func (s *UserService) GetUsers() ([]model.User, error) {
+	return s.Repo.GetAll()
+}
+
+func (s *UserService) CreateUser(user model.User) error {
+	return s.Repo.Create(user)
 }
